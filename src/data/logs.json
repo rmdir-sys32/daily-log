@@ -1,0 +1,30 @@
+{
+  "title": "Placement Prep",
+  "logs": [
+    {
+      "id": "6q65s",
+      "date": "Jun 11, 2026",
+      "title": "Daily Session",
+      "createdAt": "2026-06-11T12:55:31.325Z",
+      "categories": {
+        "DSA": [
+          {
+            "id": "xjtl3",
+            "content": "2 Questions on Stacks",
+            "completed": false
+          }
+        ],
+        "Learning": [
+          {
+            "id": "49ycv9mp",
+            "content": "Read a little on CDN and Cache.",
+            "completed": false
+          }
+        ],
+        "Project": [],
+        "Aptitude": [],
+        "Core": []
+      }
+    }
+  ]
+}
