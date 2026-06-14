@@ -305,15 +305,60 @@ export default function Home() {
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const res = await fetch("/api/logs");
-        const data = await res.json();
-        setGlobalTitle(data.title || "Placement Prep");
-        const sortedLogs = (data.logs || []).sort((a: LogGroup, b: LogGroup) => 
-          new Date(a.date).getTime() - new Date(b.date).getTime()
-        );
-        setLogs(sortedLogs);
+        let useLocalData = false;
+        let localData = null;
+
+        if (typeof window !== "undefined") {
+          const localDataStr = localStorage.getItem("daily-logs-data");
+          if (localDataStr) {
+            try {
+              localData = JSON.parse(localDataStr);
+              if (localData && (localData.logs || localData.title)) {
+                useLocalData = true;
+              }
+            } catch (e) {
+              console.error("Failed to parse localStorage logs:", e);
+            }
+          }
+        }
+
+        if (useLocalData && localData) {
+          setGlobalTitle(localData.title || "Placement Prep");
+          const sortedLogs = (localData.logs || []).sort((a: LogGroup, b: LogGroup) => 
+            new Date(a.date).getTime() - new Date(b.date).getTime()
+          );
+          setLogs(sortedLogs);
+        } else {
+          const res = await fetch("/api/logs");
+          const apiData = await res.json();
+          setGlobalTitle(apiData.title || "Placement Prep");
+          const sortedLogs = (apiData.logs || []).sort((a: LogGroup, b: LogGroup) => 
+            new Date(a.date).getTime() - new Date(b.date).getTime()
+          );
+          setLogs(sortedLogs);
+          
+          if (typeof window !== "undefined" && apiData) {
+            localStorage.setItem("daily-logs-data", JSON.stringify(apiData));
+          }
+        }
       } catch (error) {
         console.error("Failed to fetch logs:", error);
+        // Offline/failure fallback to localStorage
+        if (typeof window !== "undefined") {
+          const localDataStr = localStorage.getItem("daily-logs-data");
+          if (localDataStr) {
+            try {
+              const localData = JSON.parse(localDataStr);
+              setGlobalTitle(localData.title || "Placement Prep");
+              const sortedLogs = (localData.logs || []).sort((a: LogGroup, b: LogGroup) => 
+                new Date(a.date).getTime() - new Date(b.date).getTime()
+              );
+              setLogs(sortedLogs);
+            } catch (e) {
+              console.error("Failed to parse fallback localStorage logs:", e);
+            }
+          }
+        }
       } finally {
         setIsLoading(false);
       }
@@ -322,17 +367,28 @@ export default function Home() {
   }, []);
 
   const saveLogs = async (updatedLogs: LogGroup[], newTitle?: string) => {
+    const titleToSave = newTitle !== undefined ? newTitle : globalTitle;
+    const payload = {
+      title: titleToSave,
+      logs: updatedLogs
+    };
+
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("daily-logs-data", JSON.stringify(payload));
+      } catch (e) {
+        console.error("Failed to save to localStorage:", e);
+      }
+    }
+
     try {
       await fetch("/api/logs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: newTitle || globalTitle,
-          logs: updatedLogs
-        }),
+        body: JSON.stringify(payload),
       });
     } catch (error) {
-      console.error("Failed to save logs:", error);
+      console.error("Failed to save logs to API:", error);
     }
   };
 

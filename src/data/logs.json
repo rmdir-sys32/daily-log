@@ -25,6 +25,25 @@
         "Aptitude": [],
         "Core": []
       }
+    },
+    {
+      "id": "w221bfj",
+      "date": "Jun 14, 2026",
+      "title": "Daily Session",
+      "createdAt": "2026-06-14T16:29:05.734Z",
+      "categories": {
+        "DSA": [
+          {
+            "id": "4n3ss",
+            "content": "2 Stack",
+            "completed": false
+          }
+        ],
+        "Learning": [],
+        "Project": [],
+        "Aptitude": [],
+        "Core": []
+      }
     }
   ]
 }
